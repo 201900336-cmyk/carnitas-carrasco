@@ -2,10 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Carnitas Carrasco</title>
 <meta name="claude:search" content="Punto de venta y control de caja para un negocio de carne asada con tres puestos, con perfil de dueño y perfil de encargado por puesto, cada uno con su PIN. El encargado registra cada venta por tipo de plato, extras, tortillas y forma de pago, con calculadora de cambio. El dueño hace el cierre diario contando platos plásticos, anota gastos y planilla diaria, y ve un resumen semanal de ventas, gastos y ganancias por puesto. Se muestra como maqueta de prueba: uno o dos celulares lado a lado (dueño y encargado) con barra superior para cambiar de vista, tema y guía de prueba. Estilo rojo brasa y crema, como una caja registradora o POS.">
 <link rel="icon" href="logo.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#a3161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnitas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -71,6 +78,7 @@ label{font-size:14px;font-weight:600;color:var(--mut);display:block;margin:10px 
  background:linear-gradient(180deg,#2a1d18,#1c1412);color:var(--cream);box-shadow:0 14px 30px -10px #000c,0 0 0 2px #a3161a}
  .cbar span{font-size:14px;opacity:.85}.cbar b{font:700 30px/1 'Barlow Condensed',sans-serif;color:#ffcf5a}.cbar .go{opacity:1;background:var(--red);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.padd,.tors button{transition:none}.padd:active,.tors button:active{transform:none}}
+.prow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:6px 0}.prow>button{min-height:44px}.prow.off{opacity:.5}
 .torb{margin-top:8px;padding:2px 12px 12px;border-radius:18px;border:2px solid transparent}.torb .sech{margin-top:10px}
 .torb.on{border-color:var(--red2);background:light-dark(#fff3dc,#2e211d)}
 .pill.tq{background:var(--red);color:#fff}
@@ -200,7 +208,11 @@ html.prod .phone{display:block}
 html.prod .bezel{width:100%;height:100dvh;padding:0;border-radius:0;box-shadow:none;background:var(--bg)}
 html.prod .bezel::before{display:none}
 html.prod .screen{border-radius:0}
-html.prod .screen header{padding-top:14px}
+html.prod .screen header{padding-top:max(14px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+html.prod main{padding-bottom:calc(90px + env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+html.prod .lgn{padding-top:calc(72px + env(safe-area-inset-top));padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+html.prod .cbar{bottom:calc(12px + env(safe-area-inset-bottom))}
+.inst{margin-top:14px;width:100%;background:#ffffff10;color:#f7ecd5;border:1px dashed #ffffff40}.inst[hidden],.insth[hidden]{display:none}.insth{font-size:13px;color:#d9c9b0;text-align:center;margin:10px 0 0}
 html.prod .toast{position:fixed}
 </style>
 <script>if(!window.claude)document.documentElement.classList.add('prod')</script>
@@ -305,10 +317,11 @@ const ENC_VIEWS=['vender'];
 
 function normCfg(d){const c=clone(DEF);if(!isObj(d))return c;
  if(Array.isArray(d.puestos)&&d.puestos.length)c.puestos=d.puestos.map((p,i)=>({id:String(p.id||('s'+(i+1))),n:String(p.n||'Puesto '+(i+1))}));
- if(Array.isArray(d.platos)&&d.platos.length)c.platos=d.platos.map((p,i)=>({id:String(p.id||'p'+i),n:String(p.n||'Plato'),p:num(p.p)}));
- if(Array.isArray(d.extras))c.extras=d.extras.map((p,i)=>({id:String(p.id||'e'+i),n:String(p.n||'Extra'),p:num(p.p)}));
+ if(Array.isArray(d.platos)&&d.platos.length)c.platos=d.platos.map((p,i)=>({id:String(p.id||'p'+i),n:String(p.n||'Plato'),p:num(p.p),...(p.h?{h:1}:{})}));
+ if(Array.isArray(d.extras))c.extras=d.extras.map((p,i)=>({id:String(p.id||'e'+i),n:String(p.n||'Extra'),p:num(p.p),...(p.h?{h:1}:{})}));
  if(Array.isArray(d.cats)&&d.cats.length)c.cats=d.cats.map(String);
  if(isObj(d.pins))for(const k in d.pins)c.pins[k]=String(d.pins[k]);return c}
+const vis=a=>a.filter(p=>!p.h);
 const pName=id=>id==='gen'?'General':(cfg.puestos.find(p=>p.id===id)?.n||id);
 
 /* ---------- guardar ---------- */
@@ -417,8 +430,8 @@ V.vender=()=>{const c=ui.cart,s=isBoss()?ui.suc:ui.who.s,T=cartTot(c),pg=num(c.p
  <div class="pos">
   <div>
    <div class="sech"><h2>Platos</h2><span class="today">Hoy <b>${fmt(r.ven)}</b> · ${r.n} ventas</span></div>
-   <div class="grid gpl">${cfg.platos.map(p=>prodBtn('pl',p,c.pl[p.id]||0)).join('')}</div>
-   <div class="sech"><h2>Extras</h2></div><div class="grid gex">${cfg.extras.map(p=>prodBtn('ex',p,c.ex[p.id]||0)).join('')}</div>
+   <div class="grid gpl">${vis(cfg.platos).map(p=>prodBtn('pl',p,c.pl[p.id]||0)).join('')}</div>
+   <div class="sech"><h2>Extras</h2></div><div class="grid gex">${vis(cfg.extras).map(p=>prodBtn('ex',p,c.ex[p.id]||0)).join('')}</div>
    <div class="torb${c.tor?' on':''}"><div class="sech"><h2>Tortillas extra</h2>${c.tor?`<span class="pill tq">${fmt(c.tor)}</span>`:''}</div>
    <div class="tors">${[5,10,20,30].map(n=>`<button data-a="tor" data-n="${n}"><small>+</small>L ${n}</button>`).join('')}</div>${c.tor?'<button class="ghost" data-a="tor" data-n="0">Quitar tortillas</button>':''}</div>
   </div>
@@ -442,7 +455,7 @@ V.vender=()=>{const c=ui.cart,s=isBoss()?ui.suc:ui.who.s,T=cartTot(c),pg=num(c.p
    <div class="kpi main"><span>Vendido</span><b>${fmt(r.ven)}</b>${r.n} ventas</div>
    <div class="kpi"><span>Efectivo</span><b>${fmt(r.efe)}</b></div>
    <div class="kpi"><span>Transferencias</span><b>${fmt(r.tra)}</b></div>
-   <div class="kpi"><span>Platos registrados</span><b>${Object.values(r.pl).reduce((a,b)=>a+b,0)}</b>${cfg.platos.map(p=>`${r.pl[p.id]||0} de ${esc(fmt(p.p))}`).join(' · ')}</div>
+   <div class="kpi"><span>Platos registrados</span><b>${Object.values(r.pl).reduce((a,b)=>a+b,0)}</b>${cfg.platos.filter(p=>!p.h||r.pl[p.id]).map(p=>`${r.pl[p.id]||0} de ${esc(fmt(p.p))}`).join(' · ')}</div>
   </div>
   ${all.length?all.map(([id,x])=>`<div class="sale${x.x?' x':''}"><span class="mut">${hm(num(x.t))}</span><span>${esc(desc(x))}<br><span class="mut">${x.met==='tra'?'Transferencia':'Efectivo'}</span></span><b class="n">${fmt(x.tot)}</b>${x.x?'<span class="mut">Anulada</span>':`<button data-a="anular" data-id="${esc(id)}">${ui.conf===id?'¿Anular? Sí':'Anular'}</button>`}</div>`).join(''):'<div class="empty">Todavía no hay ventas hoy en este puesto.</div>'}
  </section>`};
@@ -458,10 +471,10 @@ V.cierre=()=>{const f=ui.f.cF||today(),s=ui.f.cS||ui.suc,c=dayData(f,s).c||{},C=
  <div class="chips" style="margin-top:10px">${cfg.puestos.map(p=>{const X=calc(f,p.id);return `<span class="pill ${X.ok?(X.dif<-0.5?'bad':'ok'):''}">${esc(p.n)}: ${X.ok?(X.dif<-0.5?'falta '+fmt(-X.dif):'cerrado'):X.hasEnt?'abierto':'sin entrega'}</span>`}).join('')}</div>
  <div class="cols" style="margin-top:16px">
   <div class="card"><h3 style="margin-top:0">1. Platos entregados (al abrir)</h3>
-   <div class="row2">${cfg.platos.map(p=>`<div><label for="ent_${esc(p.id)}">${esc(p.n)}</label><input id="ent_${esc(p.id)}" data-k="ent_${esc(p.id)}" inputmode="numeric" value="${val('ent_'+p.id,c.ent?.[p.id])}" placeholder="0"></div>`).join('')}</div>
+   <div class="row2">${cfg.platos.filter(p=>!p.h||c.ent?.[p.id]).map(p=>`<div><label for="ent_${esc(p.id)}">${esc(p.n)}</label><input id="ent_${esc(p.id)}" data-k="ent_${esc(p.id)}" inputmode="numeric" value="${val('ent_'+p.id,c.ent?.[p.id])}" placeholder="0"></div>`).join('')}</div>
    <button class="big" data-a="entrega">Guardar entrega</button></div>
   <div class="card"><h3 style="margin-top:0">2. Al cerrar: lo que sobró y el dinero</h3>
-   <div class="row2">${cfg.platos.map(p=>`<div><label for="sob_${esc(p.id)}">Sobraron de ${esc(fmt(p.p))}</label><input id="sob_${esc(p.id)}" data-k="sob_${esc(p.id)}" inputmode="numeric" value="${val('sob_'+p.id,c.sob?.[p.id])}" placeholder="0"></div>`).join('')}</div>
+   <div class="row2">${cfg.platos.filter(p=>!p.h||c.ent?.[p.id]).map(p=>`<div><label for="sob_${esc(p.id)}">Sobraron de ${esc(fmt(p.p))}</label><input id="sob_${esc(p.id)}" data-k="sob_${esc(p.id)}" inputmode="numeric" value="${val('sob_'+p.id,c.sob?.[p.id])}" placeholder="0"></div>`).join('')}</div>
    <div class="row2"><div><label for="efe">Efectivo contado</label><input id="efe" data-k="efe" inputmode="decimal" value="${val('efe',c.efe)}" placeholder="0"></div>
    <div><label for="tra">Transferencias recibidas</label><input id="tra" data-k="tra" inputmode="decimal" value="${val('tra',c.tra)}" placeholder="${esc(String(C.r.tra))}"></div></div>
    <p class="mut">Si dejas transferencias vacío se usa lo registrado: ${fmt(C.r.tra)}.</p>
@@ -469,7 +482,7 @@ V.cierre=()=>{const f=ui.f.cF||today(),s=ui.f.cS||ui.suc,c=dayData(f,s).c||{},C=
  </div>
  ${verd}
  ${C.hasEnt?`<div class="scroll"><table class="stack"><thead><tr><th>Plato</th><th class="n">Entregados</th><th class="n">Sobraron</th><th class="n">Vendidos (conteo)</th><th class="n">Registrados</th><th class="n">Sin registrar</th></tr></thead><tbody>
- ${C.rows.map(x=>`<tr><td>${esc(x.p.n)}</td><td class="n">${x.e??'—'}</td><td class="n">${x.so??'—'}</td><td class="n">${x.ven??'—'}</td><td class="n">${x.reg}</td><td class="n ${x.dif>0?'danger':''}">${x.dif==null?'—':x.dif>0?x.dif+' platos ('+fmt(x.dif*x.p.p)+')':x.dif<0?'registró '+(-x.dif)+' de más':'0'}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${C.rows.filter(x=>!x.p.h||x.e||x.reg).map(x=>`<tr><td>${esc(x.p.n)}</td><td class="n">${x.e??'—'}</td><td class="n">${x.so??'—'}</td><td class="n">${x.ven??'—'}</td><td class="n">${x.reg}</td><td class="n ${x.dif>0?'danger':''}">${x.dif==null?'—':x.dif>0?x.dif+' platos ('+fmt(x.dif*x.p.p)+')':x.dif<0?'registró '+(-x.dif)+' de más':'0'}</td></tr>`).join('')}</tbody></table></div>`:''}
  ${C.ok?`<div class="cols" style="margin-top:16px">
   <div class="card"><h3 style="margin-top:0">Lo que debería haber</h3>
    <div class="ln"><span>Platos vendidos por conteo</span><b class="n">${fmt(C.espPl)}</b></div>
@@ -553,6 +566,12 @@ V.resumen=()=>{const w=ui.wk,W=weekStats(w),P=weekStats(addD(w,-7)),T=W.T;
 
 const SMK=[[-30,0,-40],[18,.45,20],[-8,.9,-10],[34,1.35,45],[-22,1.8,-25],[8,2.25,5],[-40,2.7,-50],[26,3.15,30],[-14,3.6,-15],[30,4.05,35]],EMB=[...Array(18)].map((_,i)=>[(i*37+11)%96+2,(i*.53)%5.5,[-30,20,-10,36,-24,8,30,-38,14][i%9],3.5+(i*7%5)*.6]);
 const hero=()=>`<div class="grill" aria-hidden="true"><img src="logo.webp" alt="">${SMK.map(([x,d,sx])=>`<span class="smk" style="--d:${d}s;--x:${x}px;--sx:${sx}px"></span>`).join('')}</div>`;
+/* instalar como app */
+let instEv=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;render()});
+addEventListener('appinstalled',()=>{instEv=null;render()});
+const instUI=()=>!document.documentElement.classList.contains('prod')||standalone()?'':instEv?'<button class="inst" data-a="instalar">Instalar la app en este teléfono</button>':isIOS?'<p class="insth">Para instalarla: toca Compartir y luego "Agregar a pantalla de inicio".</p>':'';
 const normU=u=>String(u||'').trim().replace(/\s+/g,' ').toLowerCase();
 V.entrar=()=>`<div class="lgn">
  <div class="embers" aria-hidden="true">${EMB.map(([l,d,x,t])=>`<i class="emb" style="left:${l}%;--d:${d}s;--x:${x}px;--t:${t}s"></i>`).join('')}</div>
@@ -564,12 +583,14 @@ V.entrar=()=>`<div class="lgn">
   <label for="lp">Clave</label><input id="lp" class="pin" data-k="lp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" value="" placeholder="••••">
   <button class="big fire" data-a="login">Entrar</button>
   <p class="lgh">Este teléfono te recuerda hasta que toques "Cambiar perfil".</p>
+  ${instUI()}
  </div></div>`;
-V.ajustes=()=>{const F=ui.f,v=(k,x)=>esc(F[k]??x);const hasDemo=Object.values(days).some(d=>d&&d.demo)||Object.values(emps).some(e=>e&&e.demo);
+V.ajustes=()=>{const F=ui.f,v=(k,x)=>esc(F[k]??x);
+ const prodRow=(k,p)=>`<div class="prow${p.h?' off':''}"><div><label for="${k}n_${esc(p.id)}">Nombre</label><input id="${k}n_${esc(p.id)}" data-k="${k}n_${esc(p.id)}" value="${v(k+'n_'+p.id,p.n)}"></div><div><label for="${k}p_${esc(p.id)}">Precio (L)</label><input id="${k}p_${esc(p.id)}" data-k="${k}p_${esc(p.id)}" inputmode="decimal" value="${v(k+'p_'+p.id,p.p)}"></div><button data-a="hideprod" data-t="${k==='p'?'platos':'extras'}" data-id="${esc(p.id)}">${p.h?'Mostrar':'Ocultar'}</button></div>`;const hasDemo=Object.values(days).some(d=>d&&d.demo)||Object.values(emps).some(e=>e&&e.demo);
  return `<h2>Ajustes del negocio</h2>
  <div class="cols">
-  <div class="card"><h3 style="margin-top:0">Precios de los platos</h3>${cfg.platos.map(p=>`<div class="row2"><div><label for="pn_${esc(p.id)}">Nombre</label><input id="pn_${esc(p.id)}" data-k="pn_${esc(p.id)}" value="${v('pn_'+p.id,p.n)}"></div><div><label for="pp_${esc(p.id)}">Precio (L)</label><input id="pp_${esc(p.id)}" data-k="pp_${esc(p.id)}" inputmode="decimal" value="${v('pp_'+p.id,p.p)}"></div></div>`).join('')}</div>
-  <div class="card"><h3 style="margin-top:0">Extras</h3>${cfg.extras.map(p=>`<div class="row2"><div><label for="xn_${esc(p.id)}">Nombre</label><input id="xn_${esc(p.id)}" data-k="xn_${esc(p.id)}" value="${v('xn_'+p.id,p.n)}"></div><div><label for="xp_${esc(p.id)}">Precio (L)</label><input id="xp_${esc(p.id)}" data-k="xp_${esc(p.id)}" inputmode="decimal" value="${v('xp_'+p.id,p.p)}"></div></div>`).join('')}
+  <div class="card"><h3 style="margin-top:0">Platos</h3><p class="mut">Ocultar un plato lo quita de Vender sin borrar sus ventas viejas.</p>${cfg.platos.map(p=>prodRow('p',p)).join('')}<button data-a="addprod" data-t="platos" style="margin-top:12px">+ Agregar plato</button></div>
+  <div class="card"><h3 style="margin-top:0">Extras</h3>${cfg.extras.map(p=>prodRow('x',p)).join('')}<button data-a="addprod" data-t="extras" style="margin-top:12px">+ Agregar extra</button>
    <h3>Nombres de los puestos</h3>${cfg.puestos.map(p=>`<label for="sn_${esc(p.id)}">Puesto</label><input id="sn_${esc(p.id)}" data-k="sn_${esc(p.id)}" value="${v('sn_'+p.id,p.n)}">`).join('')}</div>
   <div class="card"><h3 style="margin-top:0">Clave de cada usuario</h3><p class="mut">${mode==='sb'?'Escribe solo las que quieras cambiar. Las demás se quedan igual. El usuario de cada encargado es el nombre de su local.':'Cada quien entra con el nombre de su local y su clave.'}</p>
    <label for="pin_jefe">Jimmy (dueño)</label><input id="pin_jefe" data-k="pin_jefe" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${v('pin_jefe',mode==='sb'?'':cfg.pins.jefe||'')}" placeholder="${mode==='sb'?'Sin cambio':''}">
@@ -650,10 +671,14 @@ A.saveemp=b=>{const id=b.dataset.id,e=emps[id],F=ui.f;if(!e)return;
  for(const k of ['en_','ep_','es_'])delete F[k+id];ui.ed=null;saveEmp({[id]:{n,p,s}})};
 A.offemp=b=>{const id=b.dataset.id,e=emps[id];if(!e)return;if(!e.off&&ui.conf!==id){ui.conf=id;render(true);return}ui.conf=null;saveEmp({[id]:{off:e.off?0:1}})};
 A.wk=b=>{const n=num(b.dataset.n);ui.wk=n?addD(ui.wk,n):monday(today());if(ui.wk>monday(today()))ui.wk=monday(today());need();render(true)};
+A.addprod=b=>{const t=b.dataset.t,id=(t==='platos'?'p':'e')+uid();cfg[t]=[...cfg[t],{id,n:t==='platos'?'Plato nuevo':'Extra nuevo',p:0}];render(true);
+ const it=cur;setTimeout(()=>{const i=it.root.querySelector('#'+(t==='platos'?'pn_':'xn_')+id);if(i){i.focus();i.select()}},50);toast('Ponle nombre y precio, y toca Guardar ajustes')};
+A.hideprod=b=>{const t=b.dataset.t,x=cfg[t].find(p=>p.id===b.dataset.id);if(!x)return;if(x.h)delete x.h;else x.h=1;render(true);toast('Toca Guardar ajustes para que quede')};
+A.instalar=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;render(true)};
 A.savecfg=()=>{const F=ui.f,g=(k,d)=>F[k]!=null?F[k]:d;
  const c={puestos:cfg.puestos.map(p=>({id:p.id,n:String(g('sn_'+p.id,p.n)).trim()||p.n})),
-  platos:cfg.platos.map(p=>({id:p.id,n:String(g('pn_'+p.id,p.n)).trim()||p.n,p:num(g('pp_'+p.id,p.p))})),
-  extras:cfg.extras.map(p=>({id:p.id,n:String(g('xn_'+p.id,p.n)).trim()||p.n,p:num(g('xp_'+p.id,p.p))})),
+  platos:cfg.platos.map(p=>({id:p.id,n:String(g('pn_'+p.id,p.n)).trim()||p.n,p:num(g('pp_'+p.id,p.p)),...(p.h?{h:1}:{})})),
+  extras:cfg.extras.map(p=>({id:p.id,n:String(g('xn_'+p.id,p.n)).trim()||p.n,p:num(g('xp_'+p.id,p.p)),...(p.h?{h:1}:{})})),
   cats:String(g('cats',cfg.cats.join(', '))).split(',').map(s=>s.trim()).filter(Boolean),pins:{}};
  const ids=['jefe',...cfg.puestos.map(p=>p.id)];
  if(mode==='sb'){const ch={};for(const k of ids){const pin=String(F['pin_'+k]||'').trim(),n=k==='jefe'?'':c.puestos.find(p=>p.id===k).n,old=k==='jefe'?'':pName(k);
@@ -730,6 +755,7 @@ if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 
 (async()=>{let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){d=null}
  if(window.claude)document.documentElement.classList.remove('prod');
+ else if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
  if(d){db=d;mode='db';readyRes();startDb()}else if(window.claude){mode='local';readyRes();startLocal()}else{mode='sb';readyRes();startSb()}paintSync()})();
 }
 </script>

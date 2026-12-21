@@ -1,0 +1,17 @@
+{
+  "name": "Carnitas Carrasco",
+  "short_name": "Carnitas",
+  "description": "Ventas, cierre de caja, gastos y planilla de los puestos de Carnitas Carrasco.",
+  "lang": "es-HN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#120c0a",
+  "theme_color": "#a3161a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
