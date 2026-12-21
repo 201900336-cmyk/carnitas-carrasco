@@ -295,7 +295,7 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const DEF={puestos:[{id:'s1',n:'UNAH'},{id:'s2',n:'Suyapa'},{id:'s3',n:'La Hacienda'}],
  platos:[{id:'a',n:'Plato de 130',p:130},{id:'b',n:'Plato de 100',p:100},{id:'c',n:'Plato de 85',p:85}],
  extras:[{id:'fresco',n:'Fresco natural',p:25},{id:'port',n:'Portátil',p:10}],
- pins:{},
+ pins:{},dueno:'Jimmy',
  cats:['Carne','Chorizos','Verduras','Tortillas','Carbón','Plásticos','Condimentos','Lácteos','Combustible','Frescos naturales','Portátiles','Otros']};
 
 let cfg=clone(DEF),emps={},days={},mode='wait',db=null,net='',readyRes;
@@ -321,6 +321,7 @@ function normCfg(d){const c=clone(DEF);if(!isObj(d))return c;
  if(Array.isArray(d.platos)&&d.platos.length)c.platos=d.platos.map((p,i)=>({id:String(p.id||'p'+i),n:String(p.n||'Plato'),p:num(p.p),...(p.h?{h:1}:{})}));
  if(Array.isArray(d.extras))c.extras=d.extras.map((p,i)=>({id:String(p.id||'e'+i),n:String(p.n||'Extra'),p:num(p.p),...(p.h?{h:1}:{})}));
  if(Array.isArray(d.cats)&&d.cats.length)c.cats=d.cats.map(String);
+ if(d.dueno&&String(d.dueno).trim())c.dueno=String(d.dueno).trim();
  if(isObj(d.pins))for(const k in d.pins)c.pins[k]=String(d.pins[k]);return c}
 const vis=a=>a.filter(p=>!p.h);
 const pName=id=>id==='gen'?'General':(cfg.puestos.find(p=>p.id===id)?.n||id);
@@ -580,7 +581,7 @@ V.entrar=()=>`<div class="lgn">
  <h1 class="lgt">Carnitas Carrasco</h1><p class="lgs">Carne asada · Tegucigalpa</p>
  <div class="lgf">
   <label for="lu">Usuario</label><input id="lu" data-k="lu" autocomplete="username" autocapitalize="words" spellcheck="false" value="${esc(ui.f.lu||'')}" placeholder="Nombre de tu local">
-  <div class="chips">${['Jimmy',...cfg.puestos.map(p=>p.n)].map(n=>`<button data-a="lu" data-n="${esc(n)}" aria-pressed="${normU(ui.f.lu)===normU(n)}">${esc(n)}</button>`).join('')}</div>
+  <div class="chips">${[cfg.dueno,...cfg.puestos.map(p=>p.n)].map(n=>`<button data-a="lu" data-n="${esc(n)}" aria-pressed="${normU(ui.f.lu)===normU(n)}">${esc(n)}</button>`).join('')}</div>
   <label for="lp">Clave</label><input id="lp" class="pin" data-k="lp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" value="" placeholder="••••">
   <button class="big fire" data-a="login">Entrar</button>
   <p class="lgh">Este teléfono te recuerda hasta que toques "Cambiar perfil".</p>
@@ -592,9 +593,10 @@ V.ajustes=()=>{const F=ui.f,v=(k,x)=>esc(F[k]??x);
  <div class="cols">
   <div class="card"><h3 style="margin-top:0">Platos</h3><p class="mut">Ocultar un plato lo quita de Vender sin borrar sus ventas viejas.</p>${cfg.platos.map(p=>prodRow('p',p)).join('')}<button data-a="addprod" data-t="platos" style="margin-top:12px">+ Agregar plato</button></div>
   <div class="card"><h3 style="margin-top:0">Extras</h3>${cfg.extras.map(p=>prodRow('x',p)).join('')}<button data-a="addprod" data-t="extras" style="margin-top:12px">+ Agregar extra</button>
-   <h3>Nombres de los puestos</h3>${cfg.puestos.map(p=>`<label for="sn_${esc(p.id)}">Puesto</label><input id="sn_${esc(p.id)}" data-k="sn_${esc(p.id)}" value="${v('sn_'+p.id,p.n)}">`).join('')}</div>
-  <div class="card"><h3 style="margin-top:0">Clave de cada usuario</h3><p class="mut">${mode==='sb'?'Escribe solo las que quieras cambiar. Las demás se quedan igual. El usuario de cada encargado es el nombre de su local.':'Cada quien entra con el nombre de su local y su clave.'}</p>
-   <label for="pin_jefe">Jimmy (dueño)</label><input id="pin_jefe" data-k="pin_jefe" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${v('pin_jefe',mode==='sb'?'':cfg.pins.jefe||'')}" placeholder="${mode==='sb'?'Sin cambio':''}">
+   <h3>Nombres de los locales</h3><p class="mut">El nombre de cada local es también el usuario del encargado para entrar.</p>${cfg.puestos.map(p=>`<label for="sn_${esc(p.id)}">Puesto</label><input id="sn_${esc(p.id)}" data-k="sn_${esc(p.id)}" value="${v('sn_'+p.id,p.n)}">`).join('')}</div>
+  <div class="card"><h3 style="margin-top:0">Usuarios y claves</h3><p class="mut">${mode==='sb'?'Escribe solo las que quieras cambiar. Las demás se quedan igual. El usuario de cada encargado es el nombre de su local.':'Cada quien entra con el nombre de su local y su clave.'}</p>
+   <label for="dn">Usuario del dueño</label><input id="dn" data-k="dn" value="${v('dn',cfg.dueno)}" autocomplete="off">
+   <label for="pin_jefe">Clave de ${esc(cfg.dueno)} (dueño)</label><input id="pin_jefe" data-k="pin_jefe" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${v('pin_jefe',mode==='sb'?'':cfg.pins.jefe||'')}" placeholder="${mode==='sb'?'Sin cambio':''}">
    ${cfg.puestos.map(p=>`<label for="pin_${esc(p.id)}">${esc(p.n)}</label><input id="pin_${esc(p.id)}" data-k="pin_${esc(p.id)}" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${v('pin_'+p.id,mode==='sb'?'':cfg.pins[p.id]||'')}" placeholder="${mode==='sb'?'Sin cambio':''}">`).join('')}</div>
   <div class="card"><h3 style="margin-top:0">Categorías de gastos</h3><label for="cats">Separadas por coma</label><textarea id="cats" data-k="cats" rows="5">${v('cats',cfg.cats.join(', '))}</textarea></div>
  </div>
@@ -609,7 +611,7 @@ function render(force){const prev=cur;for(const it of I){use(it);paint(force)}us
 function paint(force){const ae=document.activeElement;if(!ui.who)ui.v='entrar';cur.screen.classList.toggle('is-login',ui.v==='entrar');
  if(!force&&ae&&cur.root.contains(ae)&&ae.closest('main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){cur.pend=true;return}
  cur.pend=false;cur.root.querySelectorAll('nav button').forEach(a=>{a.setAttribute('aria-current',a.dataset.v===ui.v?'page':'false');a.hidden=!ui.who||(!isBoss()&&!ENC_VIEWS.includes(a.dataset.v))});
- $('#who').hidden=!ui.who;$('#whoN').textContent=!ui.who?'':isBoss()?'Jimmy · Dueño':'Encargado · '+pName(ui.who.s);
+ $('#who').hidden=!ui.who;$('#whoN').textContent=!ui.who?'':isBoss()?cfg.dueno+' · Dueño':'Encargado · '+pName(ui.who.s);
  /* guardar dónde estaba la pantalla y qué botón se tocó, para no saltar arriba al redibujar */
  const sc=cur.screen,st=sc.scrollTop,wy=scrollY,fb=ae&&cur.root.contains(ae)&&ae.dataset&&ae.dataset.a?['a','t','id','n','m','k','val','v'].map(k=>ae.dataset[k]!=null?`[data-${k}="${CSS.escape(ae.dataset[k])}"]`:'').join(''):'';
  try{$('#main').innerHTML=V[ui.v]()}catch(e){console.error(e);$('#main').innerHTML='<div class="empty">Algo salió mal al mostrar esta pantalla.</div>'}
@@ -637,11 +639,11 @@ A.login=async b=>{const it=cur,u=normU(ui.f.lu),pin=String(ui.f.lp||'').trim();
  let who=null;
  if(mode==='sb'){if(b)b.disabled=true;let r=null;try{r=await rpc('carnitas_login',{usuario:u,clave:pin})}catch(e){use(it);toast('No hay conexión. Intenta de nuevo.');if(b)b.disabled=false;return}
   use(it);if(r)who=r.rol==='jefe'?{r:'jefe',tok:r.token}:{r:'enc',s:r.id,tok:r.token}}
- else{const id=u==='jimmy'?'jefe':(cfg.puestos.find(p=>normU(p.n)===u)||{}).id;const need=id&&String(cfg.pins[id]||'');
+ else{const id=u===normU(cfg.dueno)?'jefe':(cfg.puestos.find(p=>normU(p.n)===u)||{}).id;const need=id&&String(cfg.pins[id]||'');
   if(id&&need&&pin===need)who=id==='jefe'?{r:'jefe'}:{r:'enc',s:id}}
  if(!who){ui.f.lp='';toast('Usuario o clave incorrectos');render(true);return}
  ui.who=who;delete ui.f.lu;delete ui.f.lp;try{localStorage.setItem(lk('cc-who'),JSON.stringify(ui.who))}catch(e){}
- ui.cart=newCart();if(mode==='sb'){since=null;poll()}go('vender');toast(isBoss()?'Bienvenido, Jimmy':'Listo para vender en '+pName(ui.who.s))};
+ ui.cart=newCart();if(mode==='sb'){since=null;poll()}go('vender');toast(isBoss()?'Bienvenido, '+cfg.dueno:'Listo para vender en '+pName(ui.who.s))};
 A.salir=()=>{const t=ui.who&&ui.who.tok;if(t&&mode==='sb')rpc('carnitas_salir',{tok:t}).catch(()=>{});ui.who=null;ui.f={};ui.cart=newCart();try{localStorage.removeItem(lk('cc-who'))}catch(e){}go()};
 A.verped=()=>{const a=$('.tick');if(a)a.scrollIntoView({block:'start'})};
 A.limpiar=()=>{ui.cart=newCart();render(true)};
@@ -684,14 +686,14 @@ A.savecfg=()=>{const F=ui.f,g=(k,d)=>F[k]!=null?F[k]:d;
  const c={puestos:cfg.puestos.map(p=>({id:p.id,n:String(g('sn_'+p.id,p.n)).trim()||p.n})),
   platos:cfg.platos.map(p=>({id:p.id,n:String(g('pn_'+p.id,p.n)).trim()||p.n,p:num(g('pp_'+p.id,p.p)),...(p.h?{h:1}:{})})),
   extras:cfg.extras.map(p=>({id:p.id,n:String(g('xn_'+p.id,p.n)).trim()||p.n,p:num(g('xp_'+p.id,p.p)),...(p.h?{h:1}:{})})),
-  cats:String(g('cats',cfg.cats.join(', '))).split(',').map(s=>s.trim()).filter(Boolean),pins:{}};
+  cats:String(g('cats',cfg.cats.join(', '))).split(',').map(s=>s.trim()).filter(Boolean),pins:{},dueno:String(g('dn',cfg.dueno)).trim()||cfg.dueno};
  const ids=['jefe',...cfg.puestos.map(p=>p.id)];
- if(mode==='sb'){const ch={};for(const k of ids){const pin=String(F['pin_'+k]||'').trim(),n=k==='jefe'?'':c.puestos.find(p=>p.id===k).n,old=k==='jefe'?'':pName(k);
+ if(mode==='sb'){const ch={};for(const k of ids){const pin=String(F['pin_'+k]||'').trim(),n=k==='jefe'?c.dueno:c.puestos.find(p=>p.id===k).n,old=k==='jefe'?cfg.dueno:pName(k);
    if(pin||n!==old)ch[k]={clave:pin,nombre:n!==old?n:''}}
   if(Object.keys(ch).length)rpc('carnitas_cuentas_guardar',{tok:tk(),cambios:ch}).catch(fail)}
  else for(const k of ids)c.pins[k]=String(g('pin_'+k,cfg.pins[k]||'')).trim()||cfg.pins[k]||'';
  if(!c.cats.length)c.cats=cfg.cats;
- for(const k of Object.keys(F))if(/^(sn_|pn_|pp_|xn_|xp_|pin_|cats$)/.test(k))delete F[k];
+ for(const k of Object.keys(F))if(/^(sn_|pn_|pp_|xn_|xp_|pin_|cats$|dn$)/.test(k))delete F[k];
  cfg=normCfg(c);render(true);putDoc('config/main',c);toast('Ajustes guardados')};
 A.demo=async b=>{const it=cur;b.disabled=true;await ready;use(it);
  const names=['Carlos','María','José','Ana','Luis','Karla'],ep={};
