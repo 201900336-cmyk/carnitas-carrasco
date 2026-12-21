@@ -187,7 +187,7 @@ dialog ol{padding-left:20px}dialog li{margin:8px 0}
 <dialog id="guia" aria-labelledby="guiaT">
  <h2 id="guiaT">Guía de prueba</h2>
  <p>Así se ve la app en el celular de cada quien. Lo que hagas en un celular aparece al instante en el otro.</p>
- <div class="pins"><div>Jimmy (dueño)<b>1234</b></div><div>UNAH<b>1111</b></div><div>Suyapa<b>2222</b></div><div>La Hacienda<b>3333</b></div></div>
+ <div class="pins"><div>Jimmy (dueño)<b>1234</b></div><div>UNAH<b>1001</b></div><div>Suyapa<b>1002</b></div><div>La Hacienda<b>1003</b></div></div>
  <p class="mut">Son los PIN de fábrica. Si Jimmy ya los cambió en Ajustes, usa los nuevos.</p>
  <ol>
   <li>Toca <b>Los dos</b>. En el celular de Jimmy entra como dueño y en el otro como encargado de un puesto (UNAH, Suyapa o La Hacienda).</li>
@@ -223,7 +223,7 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const DEF={puestos:[{id:'s1',n:'UNAH'},{id:'s2',n:'Suyapa'},{id:'s3',n:'La Hacienda'}],
  platos:[{id:'a',n:'Plato de 130',p:130},{id:'b',n:'Plato de 100',p:100},{id:'c',n:'Plato de 85',p:85}],
  extras:[{id:'fresco',n:'Fresco natural',p:25},{id:'port',n:'Portátil',p:10}],
- pins:{jefe:'1234',s1:'1111',s2:'2222',s3:'3333'},
+ pins:{jefe:'1234',s1:'1001',s2:'1002',s3:'1003'},
  cats:['Carne','Chorizos','Verduras','Tortillas','Carbón','Plásticos','Condimentos','Lácteos','Combustible','Frescos naturales','Portátiles','Otros']};
 
 let cfg=clone(DEF),emps={},days={},mode='wait',db=null,net='',readyRes;
