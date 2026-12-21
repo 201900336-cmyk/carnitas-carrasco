@@ -1,5 +1,5 @@
 // Carnitas Carrasco: la app abre aunque no haya señal. Siempre intenta traer la versión nueva primero.
-const CACHE='carnitas-v1';
+const CACHE='carnitas-v2';
 const FILES=['./','index.html','logo.webp','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
