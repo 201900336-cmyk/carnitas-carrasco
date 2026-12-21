@@ -200,7 +200,7 @@ dialog ol{padding-left:20px}dialog li{margin:8px 0}
  .bezel{width:100vw;height:calc(100dvh - 61px);padding:0;border-radius:0;box-shadow:none;background:var(--bg)}
  .bezel::before{display:none}.screen{border-radius:0}.screen header{padding-top:14px}
  .stage.both #phB{display:none}}
-@media(prefers-reduced-motion:no-preference){.screen{scroll-behavior:smooth}}
+
 /* versión para el negocio (fuera de Claude): solo la app, a pantalla completa */
 html.prod .top,html.prod .cap,html.prod #phB,html.prod .demo{display:none}
 html.prod body{background:var(--bg)}
@@ -608,13 +608,25 @@ V.ajustes=()=>{const F=ui.f,v=(k,x)=>esc(F[k]??x);
 function paintSync(){const t=syncTxt();for(const it of I){const el=it.root.querySelector('#sync');if(el)el.textContent=t}}
 function syncTxt(){return mode==='wait'?'Conectando…':mode==='db'||mode==='sb'?(net==='err'?'Sin conexión con la nube':net==='slow'?'Conexión lenta: puede estar desactualizado':'Guardado en la nube'):'Guardado solo en este dispositivo'}
 function render(force){const prev=cur;for(const it of I){use(it);paint(force)}use(prev)}
+/* actualiza solo lo que cambió: los botones tocados no se borran, así la pantalla no salta en el iPhone */
+function morph(el,html){const t=document.createElement('div');t.innerHTML=html;kids(el,t)}
+function kids(a,b){const an=[...a.childNodes],bn=[...b.childNodes];
+ for(let i=0;i<bn.length;i++){if(i<an.length)same(an[i],bn[i]);else a.append(bn[i])}
+ for(let i=bn.length;i<an.length;i++)an[i].remove()}
+function same(x,y){if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName){x.replaceWith(y);return}
+ if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return}
+ for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);
+ for(const at of [...y.attributes])if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);
+ if(x.tagName==='INPUT'){if(x!==document.activeElement&&x.value!==(y.getAttribute('value')??''))x.value=y.getAttribute('value')??'';return}
+ if(x.tagName==='TEXTAREA'){if(x!==document.activeElement&&x.value!==y.textContent)x.value=y.textContent;return}
+ kids(x,y)}
 function paint(force){const ae=document.activeElement;if(!ui.who)ui.v='entrar';cur.screen.classList.toggle('is-login',ui.v==='entrar');
  if(!force&&ae&&cur.root.contains(ae)&&ae.closest('main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){cur.pend=true;return}
  cur.pend=false;cur.root.querySelectorAll('nav button').forEach(a=>{a.setAttribute('aria-current',a.dataset.v===ui.v?'page':'false');a.hidden=!ui.who||(!isBoss()&&!ENC_VIEWS.includes(a.dataset.v))});
  $('#who').hidden=!ui.who;$('#whoN').textContent=!ui.who?'':isBoss()?cfg.dueno+' · Dueño':'Encargado · '+pName(ui.who.s);
  /* guardar dónde estaba la pantalla y qué botón se tocó, para no saltar arriba al redibujar */
  const sc=cur.screen,st=sc.scrollTop,wy=scrollY,fb=ae&&cur.root.contains(ae)&&ae.dataset&&ae.dataset.a?['a','t','id','n','m','k','val','v'].map(k=>ae.dataset[k]!=null?`[data-${k}="${CSS.escape(ae.dataset[k])}"]`:'').join(''):'';
- try{$('#main').innerHTML=V[ui.v]()}catch(e){console.error(e);$('#main').innerHTML='<div class="empty">Algo salió mal al mostrar esta pantalla.</div>'}
+ try{morph($('#main'),V[ui.v]())}catch(e){console.error(e);$('#main').innerHTML='<div class="empty">Algo salió mal al mostrar esta pantalla.</div>'}
  sc.scrollTop=st;if(scrollY!==wy)scrollTo(0,wy);
  if(fb){const n=cur.root.querySelector(fb);if(n)try{n.focus({preventScroll:true})}catch(e){}sc.scrollTop=st}
  cur.root.querySelector('#sync').textContent=syncTxt()}
@@ -645,7 +657,7 @@ A.login=async b=>{const it=cur,u=normU(ui.f.lu),pin=String(ui.f.lp||'').trim();
  ui.who=who;delete ui.f.lu;delete ui.f.lp;try{localStorage.setItem(lk('cc-who'),JSON.stringify(ui.who))}catch(e){}
  ui.cart=newCart();if(mode==='sb'){since=null;poll()}go('vender');toast(isBoss()?'Bienvenido, '+cfg.dueno:'Listo para vender en '+pName(ui.who.s))};
 A.salir=()=>{const t=ui.who&&ui.who.tok;if(t&&mode==='sb')rpc('carnitas_salir',{tok:t}).catch(()=>{});ui.who=null;ui.f={};ui.cart=newCart();try{localStorage.removeItem(lk('cc-who'))}catch(e){}go()};
-A.verped=()=>{const a=$('.tick');if(a)a.scrollIntoView({block:'start'})};
+A.verped=()=>{const a=$('.tick');if(a)a.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 A.limpiar=()=>{ui.cart=newCart();render(true)};
 A.cobrar=()=>{const c=ui.cart,T=cartTot(c);if(!T.tot)return;const pg=num(c.paga);
  if(c.met==='efe'&&pg&&pg<T.tot){toast('El cliente paga menos que el total');return}
