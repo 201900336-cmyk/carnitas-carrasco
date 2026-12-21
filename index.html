@@ -144,7 +144,18 @@ dialog ol{padding-left:20px}dialog li{margin:8px 0}
  .bezel::before{display:none}.screen{border-radius:0}.screen header{padding-top:14px}
  .stage.both #phB{display:none}}
 @media(prefers-reduced-motion:no-preference){.screen{scroll-behavior:smooth}}
+/* versión para el negocio (fuera de Claude): solo la app, a pantalla completa */
+html.prod .top,html.prod .cap,html.prod #phB,html.prod .demo{display:none}
+html.prod body{background:var(--bg)}
+html.prod .stage{display:block;padding:0}
+html.prod .phone{display:block}
+html.prod .bezel{width:100%;height:100dvh;padding:0;border-radius:0;box-shadow:none;background:var(--bg)}
+html.prod .bezel::before{display:none}
+html.prod .screen{border-radius:0}
+html.prod .screen header{padding-top:14px}
+html.prod .toast{position:fixed}
 </style>
+<script>if(!window.claude)document.documentElement.classList.add('prod')</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -510,7 +521,7 @@ V.ajustes=()=>{const F=ui.f,v=(k,x)=>esc(F[k]??x);const hasDemo=Object.values(da
   <div class="card"><h3 style="margin-top:0">Categorías de gastos</h3><label for="cats">Separadas por coma</label><textarea id="cats" data-k="cats" rows="5">${v('cats',cfg.cats.join(', '))}</textarea></div>
  </div>
  <button class="big" data-a="savecfg" style="max-width:420px">Guardar ajustes</button>
- <section><h2>Datos de prueba</h2><div class="card"><p>Para probar la app, llena las últimas dos semanas con ventas, gastos, planilla y cierres inventados. Solo llena días que estén vacíos, y los puedes borrar después sin tocar tus datos reales.</p>
+ <section class="demo"><h2>Datos de prueba</h2><div class="card"><p>Para probar la app, llena las últimas dos semanas con ventas, gastos, planilla y cierres inventados. Solo llena días que estén vacíos, y los puedes borrar después sin tocar tus datos reales.</p>
  <div class="chips"><button data-a="demo">Llenar con datos de ejemplo</button>${hasDemo?`<button data-a="undemo" class="danger">${ui.conf==='undemo'?'¿Seguro? Borrar ejemplo':'Borrar datos de ejemplo'}</button>`:''}</div></div></section>`};
 
 /* ---------- pintar ---------- */
@@ -654,6 +665,7 @@ function start(d){d=isObj(d)?d:{};const S=isObj(d.ph)?d.ph:{a:d};
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
 
 (async()=>{let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){d=null}
+ if(window.claude)document.documentElement.classList.remove('prod');
  if(d){db=d;mode='db';readyRes();startDb()}else if(window.claude){mode='local';readyRes();startLocal()}else{mode='sb';readyRes();startSb()}paintSync()})();
 }
 </script>
