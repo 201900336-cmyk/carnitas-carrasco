@@ -131,6 +131,22 @@ body{background:var(--stage);min-height:100dvh}
 .screen header{padding-top:52px}
 .hero{display:grid;justify-items:center;text-align:center;margin-bottom:6px}
 .hero img{width:min(190px,52%);aspect-ratio:1;border-radius:50%;background:var(--cream);box-shadow:0 0 0 4px var(--red)}
+.grill{position:relative;display:grid;justify-items:center;width:100%;padding-top:96px}
+.grill img{position:relative;z-index:1;box-shadow:0 0 0 4px var(--red),0 0 28px 8px #ff5a0059}
+.humo,.chispas{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:visible}
+.humo i{position:absolute;top:92px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle,light-dark(#6e625acc,#f2eee9e6) 0%,light-dark(#6e625a55,#f2eee966) 40%,transparent 70%);filter:blur(4px);opacity:0}
+.chispas i{position:absolute;top:110px;left:50%;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 6px 2px #ff6a00;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .grill img{animation:brasa 2.4s ease-in-out infinite}
+ .humo i{animation:humo 4.2s ease-out infinite}
+ .humo i:nth-child(1){--dx:-30px;animation-delay:0s}.humo i:nth-child(2){--dx:22px;animation-delay:.8s;margin-left:-35px}.humo i:nth-child(3){--dx:-12px;animation-delay:1.6s;margin-left:-8px}
+ .humo i:nth-child(4){--dx:34px;animation-delay:2.4s;margin-left:-28px}.humo i:nth-child(5){--dx:-24px;animation-delay:3.2s;margin-left:-14px}
+ .chispas i{animation:chispa 2.6s ease-out infinite}
+ .chispas i:nth-child(1){--dx:-40px;margin-left:-20px;animation-delay:.2s}.chispas i:nth-child(2){--dx:30px;margin-left:10px;animation-delay:1s}.chispas i:nth-child(3){--dx:-14px;margin-left:-4px;animation-delay:1.7s}.chispas i:nth-child(4){--dx:46px;margin-left:24px;animation-delay:2.2s}
+}
+@keyframes brasa{0%,100%{box-shadow:0 0 0 4px var(--red),0 0 22px 6px #ff5a004d}50%{box-shadow:0 0 0 4px var(--red),0 0 42px 14px #ff8c008c}}
+@keyframes humo{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.85}60%{opacity:.55}100%{transform:translate(var(--dx),-105px) scale(2.4);opacity:0}}
+@keyframes chispa{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-110px);opacity:0}}
 dialog{max-width:min(560px,calc(100vw - 32px));border:0;border-radius:20px;padding:22px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #000a}
 dialog::backdrop{background:#000a}
 dialog h2{font-family:Rye,Georgia,serif;font-weight:400;color:var(--red2)}
@@ -498,17 +514,15 @@ V.resumen=()=>{const w=ui.wk,W=weekStats(w),P=weekStats(addD(w,-7)),T=W.T;
  </div>
  <section><h2>Ganancia semana con semana</h2><div class="bars">${tr.map(t=>`<div class="br"><span>${dm(t.w)}</span><div class="bt ${t.g.gan<0?'':'k'}" style="width:${Math.abs(t.g.gan)/tm*100}%;${t.g.gan<0?'background:var(--bad)':''}"></div><b class="n ${t.g.gan<0?'dn':''}">${fmt(t.g.gan)}</b></div>`).join('')}</div></section>`};
 
-V.clave=()=>`<div class="login"><div class="hero"><img src="logo.webp" alt=""></div><h2>Clave del negocio</h2>
- <p class="mut">Escríbela una sola vez en este teléfono. Después cada quien entra con su perfil y su PIN.</p>
- <label for="ck">Clave</label><input id="ck" data-k="ck" autocomplete="off" autocapitalize="off" spellcheck="false" value="">
- <button class="big" style="max-width:320px" data-a="clave">Entrar</button></div>`;
-V.entrar=()=>{const sel=ui.f.lw;
- if(!sel)return `<div class="login"><div class="hero"><img src="logo.webp" alt=""></div><h2>¿Quién va a usar la app?</h2><p class="mut">Escoge tu perfil. Este teléfono lo recordará hasta que toques "Cambiar perfil".</p>
-  <div class="who-c"><button class="boss" data-a="lw" data-w="jefe"><span>Dueño</span><b>Jimmy</b><span>Ve y controla todo</span></button>
-  ${cfg.puestos.map(p=>`<button data-a="lw" data-w="${esc(p.id)}"><span>Encargado</span><b>${esc(p.n)}</b><span>Registra las ventas del puesto</span></button>`).join('')}</div></div>`;
- return `<div class="login"><h2>${sel==='jefe'?'Jimmy · Dueño':'Encargado · '+esc(pName(sel))}</h2><label for="lp">Escribe tu PIN</label>
-  <input id="lp" class="pin" data-k="lp" type="password" inputmode="numeric" autocomplete="off" maxlength="8" value="">
-  <div class="chips" style="margin-top:14px"><button class="big" style="max-width:260px;margin:0" data-a="login">Entrar</button><button data-a="lw" data-w="">Volver</button></div></div>`};
+const GRILL=`<div class="hero grill"><div class="humo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="chispas" aria-hidden="true"><i></i><i></i><i></i><i></i></div><img src="logo.webp" alt=""></div>`;
+V.clave=()=>V.entrar();
+V.entrar=()=>{const F=ui.f,nk=mode==='sb'&&!clave;
+ return `<div class="login">${GRILL}<h2>Entrar</h2>
+  <label for="lu">Usuario</label><input id="lu" data-k="lu" autocomplete="username" autocapitalize="words" spellcheck="false" value="${esc(F.lu||'')}" placeholder="Ej.: UNAH">
+  <label for="lp">Clave</label><input id="lp" class="pin" data-k="lp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" value="">
+  ${nk?`<label for="ck">Clave del negocio</label><input id="ck" data-k="ck" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(F.ck||'')}"><p class="mut">Solo se pide la primera vez en este teléfono.</p>`:''}
+  <button class="big" style="max-width:320px" data-a="login">Entrar</button>
+  <p class="mut">Usuario: el nombre de tu puesto (${cfg.puestos.map(p=>esc(p.n)).join(', ')}) o Jimmy.</p></div>`};
 V.ajustes=()=>{const F=ui.f,v=(k,x)=>esc(F[k]??x);const hasDemo=Object.values(days).some(d=>d&&d.demo)||Object.values(emps).some(e=>e&&e.demo);
  return `<h2>Ajustes del negocio</h2>
  <div class="cols">
@@ -528,7 +542,7 @@ V.ajustes=()=>{const F=ui.f,v=(k,x)=>esc(F[k]??x);const hasDemo=Object.values(da
 function paintSync(){const t=syncTxt();for(const it of I){const el=it.root.querySelector('#sync');if(el)el.textContent=t}}
 function syncTxt(){return mode==='wait'?'Conectando…':mode==='db'||mode==='sb'?(net==='err'?'Sin conexión con la nube':net==='slow'?'Conexión lenta: puede estar desactualizado':'Guardado en la nube'):'Guardado solo en este dispositivo'}
 function render(force){const prev=cur;for(const it of I){use(it);paint(force)}use(prev)}
-function paint(force){const ae=document.activeElement;if(!ui.who)ui.v='entrar';if(mode==='sb'&&!clave)ui.v='clave';
+function paint(force){const ae=document.activeElement;if(mode==='sb'&&!clave)ui.who=null;if(!ui.who)ui.v='entrar';
  if(!force&&ae&&cur.root.contains(ae)&&ae.closest('main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){cur.pend=true;return}
  cur.pend=false;cur.root.querySelectorAll('nav button').forEach(a=>{a.setAttribute('aria-current',a.dataset.v===ui.v?'page':'false');a.hidden=!ui.who||(!isBoss()&&!ENC_VIEWS.includes(a.dataset.v))});
  $('#who').hidden=!ui.who;$('#whoN').textContent=!ui.who?'':isBoss()?'Jimmy · Dueño':'Encargado · '+pName(ui.who.s);
@@ -549,9 +563,18 @@ A.tor=b=>{const n=num(b.dataset.n);ui.cart.tor=n?num(ui.cart.tor)+n:0;render(tru
 A.met=b=>{ui.cart.met=b.dataset.m;render(true)};
 A.paga=b=>{ui.cart.paga=String(num(b.dataset.n));render(true)};
 A.lw=b=>{const it=cur;ui.f.lw=b.dataset.w;ui.f.lp='';render(true);setTimeout(()=>{const i=it.root.querySelector('#lp');if(i)i.focus()},50)};
-A.login=()=>{const w=ui.f.lw,pin=String(ui.f.lp||'').trim(),need=String(cfg.pins[w]||'');
- if(!w)return;if(need&&pin!==need){ui.f.lp='';toast('PIN incorrecto');render(true);return}
- ui.who=w==='jefe'?{r:'jefe'}:{r:'enc',s:w};delete ui.f.lw;delete ui.f.lp;try{localStorage.setItem(lk('cc-who'),JSON.stringify(ui.who))}catch(e){}
+const normU=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const findUser=u=>{u=normU(u);if(['jimmy','dueno','jefe'].includes(u))return 'jefe';const p=cfg.puestos.find(p=>normU(p.n)===u);return p?p.id:''};
+A.login=async b=>{const it=cur,F=ui.f,u=String(F.lu||'').trim(),pin=String(F.lp||'').trim();
+ if(!u||!pin){toast('Escribe tu usuario y tu clave');return}
+ if(mode==='sb'&&!clave){const k=String(F.ck||'').trim();if(!k){toast('Escribe la clave del negocio');return}
+  if(b)b.disabled=true;let ok=false;try{ok=await rpc('carnitas_check',{k})}catch(e){use(it);toast('No hay conexión. Intenta de nuevo.');if(b)b.disabled=false;return}
+  use(it);if(!ok){toast('Clave del negocio incorrecta');if(b)b.disabled=false;return}
+  clave=k;try{localStorage.setItem('cc-clave',k)}catch(e){}for(const x of I)delete x.ui.f.ck;since=null;await poll();use(it);if(b)b.disabled=false}
+ const w=findUser(u),need=String(cfg.pins[w]||'');
+ if(!w){toast('Ese usuario no existe');return}
+ if(need&&pin!==need){F.lp='';toast('Clave incorrecta');render(true);return}
+ ui.who=w==='jefe'?{r:'jefe'}:{r:'enc',s:w};delete F.lu;delete F.lp;try{localStorage.setItem(lk('cc-who'),JSON.stringify(ui.who))}catch(e){}
  ui.cart=newCart();go('vender');toast(isBoss()?'Bienvenido, Jimmy':'Listo para vender en '+pName(ui.who.s))};
 A.salir=()=>{ui.who=null;ui.f={};ui.cart=newCart();try{localStorage.removeItem(lk('cc-who'))}catch(e){}go()};
 A.clave=async b=>{const it=cur,k=String(ui.f.ck||'').trim();if(!k){toast('Escribe la clave');return}b.disabled=true;
@@ -638,7 +661,7 @@ document.addEventListener('input',e=>{if(!at(e))return;const t=e.target,k=t.data
   cur.root.querySelectorAll('[data-a=paga]').forEach(b=>b.setAttribute('aria-pressed','false'));return}
  ui.f[k]=t.value});
 document.addEventListener('change',e=>{if(!at(e))return;const t=e.target;if(t.dataset&&t.dataset.re){ui.f[t.dataset.k]=t.value;if(t.dataset.k==='cF')clearCierre();need();t.blur();render(true)}});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!at(e))return;if(e.target.id==='lp'){ui.f.lp=e.target.value;A.login()}if(e.target.id==='ck'){ui.f.ck=e.target.value;const b=cur.root.querySelector('[data-a=clave]');if(b)A.clave(b)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!at(e))return;if(['lu','lp','ck'].includes(e.target.id)){ui.f[e.target.id]=e.target.value;A.login(cur.root.querySelector('[data-a=login]'))}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(I.some(x=>x.pend))render()},0));
 
 /* barra de la maqueta */
