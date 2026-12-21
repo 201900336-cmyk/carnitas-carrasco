@@ -129,24 +129,35 @@ body{background:var(--stage);min-height:100dvh}
 .bezel::before{content:"";position:absolute;top:22px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:20px;background:var(--bezel);z-index:5}
 .screen{height:100%;overflow-y:auto;overflow-x:hidden;border-radius:40px;background:var(--bg);container:scr/inline-size;scrollbar-width:thin}
 .screen header{padding-top:52px}
-.hero{display:grid;justify-items:center;text-align:center;margin-bottom:6px}
-.hero img{width:min(190px,52%);aspect-ratio:1;border-radius:50%;background:var(--cream);box-shadow:0 0 0 4px var(--red)}
-.grill{position:relative;display:grid;justify-items:center;width:100%;padding-top:96px}
-.grill img{position:relative;z-index:1;box-shadow:0 0 0 4px var(--red),0 0 28px 8px #ff5a0059}
-.humo,.chispas{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:visible}
-.humo i{position:absolute;top:92px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle,light-dark(#6e625acc,#f2eee9e6) 0%,light-dark(#6e625a55,#f2eee966) 40%,transparent 70%);filter:blur(4px);opacity:0}
-.chispas i{position:absolute;top:110px;left:50%;width:4px;height:4px;border-radius:50%;background:#ffb347;box-shadow:0 0 6px 2px #ff6a00;opacity:0}
-@media(prefers-reduced-motion:no-preference){
- .grill img{animation:brasa 2.4s ease-in-out infinite}
- .humo i{animation:humo 4.2s ease-out infinite}
- .humo i:nth-child(1){--dx:-30px;animation-delay:0s}.humo i:nth-child(2){--dx:22px;animation-delay:.8s;margin-left:-35px}.humo i:nth-child(3){--dx:-12px;animation-delay:1.6s;margin-left:-8px}
- .humo i:nth-child(4){--dx:34px;animation-delay:2.4s;margin-left:-28px}.humo i:nth-child(5){--dx:-24px;animation-delay:3.2s;margin-left:-14px}
- .chispas i{animation:chispa 2.6s ease-out infinite}
- .chispas i:nth-child(1){--dx:-40px;margin-left:-20px;animation-delay:.2s}.chispas i:nth-child(2){--dx:30px;margin-left:10px;animation-delay:1s}.chispas i:nth-child(3){--dx:-14px;margin-left:-4px;animation-delay:1.7s}.chispas i:nth-child(4){--dx:46px;margin-left:24px;animation-delay:2.2s}
-}
-@keyframes brasa{0%,100%{box-shadow:0 0 0 4px var(--red),0 0 22px 6px #ff5a004d}50%{box-shadow:0 0 0 4px var(--red),0 0 42px 14px #ff8c008c}}
-@keyframes humo{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.85}60%{opacity:.55}100%{transform:translate(var(--dx),-105px) scale(2.4);opacity:0}}
-@keyframes chispa{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),-110px);opacity:0}}
+.is-login header{display:none}.is-login main{padding:0;max-width:none;min-height:100%;display:flex}.is-login{background:#120c0a}
+.lgn{position:relative;flex:1;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:72px 22px 34px;overflow:hidden;isolation:isolate;color:#f7ecd5;
+ background:radial-gradient(120% 55% at 50% 108%,#ff5a1a 0%,#b3200f 22%,#4a120b 48%,transparent 72%),radial-gradient(80% 40% at 50% 30%,#3a1a12 0%,transparent 70%),linear-gradient(#1a110e,#0d0807)}
+.lgn::after{content:"";position:absolute;inset:auto 0 0;height:38%;background:repeating-linear-gradient(90deg,#0000 0 22px,#00000055 22px 26px);mask:linear-gradient(transparent,#000 60%);z-index:-1;pointer-events:none}
+.embers{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.embers .emb{top:auto;bottom:-6px;animation:ember2 var(--t) linear var(--d) infinite}
+.grill{position:relative;width:min(230px,64%);isolation:isolate}
+.grill img{position:relative;z-index:1;display:block;width:100%;aspect-ratio:1;border-radius:50%;background:var(--cream);box-shadow:0 0 0 5px #a3161a,0 0 0 9px #1c1412,0 0 60px 18px #ff6a0066;animation:glow 2.4s ease-in-out infinite}
+.grill::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,#ffb20077,#ff4d0044 40%,transparent 68%);filter:blur(14px);animation:flick 1.1s ease-in-out infinite alternate}
+.smk{position:absolute;z-index:2;left:calc(50% + var(--sx,0px));top:55%;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle,#ffffffee,#cfc6bdbb 38%,#8f857d55 58%,transparent 72%);filter:blur(5px);opacity:0;pointer-events:none;animation:rise 4.8s cubic-bezier(.2,.6,.4,1) var(--d) infinite}
+.emb{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffc23a;box-shadow:0 0 8px 3px #ff6a00;opacity:0}
+.lgt{font:400 clamp(30px,10cqi,46px)/1.05 Rye,Georgia,serif;margin:26px 0 4px;text-align:center;color:#f7ecd5;text-shadow:0 2px 0 #a3161a,0 0 24px #ff6a0066}
+.lgs{margin:0 0 22px;color:#f5b51b;font-weight:600;letter-spacing:.3px}
+.lgf{width:100%;max-width:380px;padding:18px;border-radius:22px;background:#1c1412cc;border:1px solid #ffffff1f;box-shadow:0 20px 50px #000a;backdrop-filter:blur(8px)}
+.lgf label{color:#d9c9b0}
+.lgf input{background:#ffffff0f;border-color:#ffffff2e;color:#f7ecd5}.lgf input::placeholder{color:#f7ecd566}
+.lgf .chips{margin-top:8px}.lgf .chips button{background:#ffffff12;color:#f7ecd5;border-color:#ffffff26;min-height:40px}
+.lgf .chips button[aria-pressed=true]{background:#f5b51b;color:#1c1412;border-color:#f5b51b}
+.fire{background:linear-gradient(180deg,#e0301e,#a3161a 60%,#7a0f10);box-shadow:0 8px 24px -6px #ff4d00aa,inset 0 1px 0 #ffffff40}
+.lgf .pin{max-width:none}
+.lgh{margin:12px 0 0;font-size:13px;color:#d9c9b0aa;text-align:center}
+.lg{position:relative;flex:none;display:block}.lg .smk{width:30px;height:30px;top:20%;background:radial-gradient(circle,#f7ecd5aa,transparent 70%);animation-duration:3.9s}
+@keyframes rise{0%{transform:translate(-50%,0) scale(.5);opacity:0}10%{opacity:.85}35%{transform:translate(calc(-50% + var(--x)*.4),-70px) scale(1.2);opacity:.7}100%{transform:translate(calc(-50% + var(--x)),-250px) scale(3);opacity:0}}
+@keyframes ember2{0%{transform:translate(0,0);opacity:0}8%{opacity:1}70%{opacity:.9}100%{transform:translate(var(--x),-110vh);opacity:0}}
+@keyframes ember{0%{transform:translate(0,0);opacity:0}12%{opacity:1}100%{transform:translate(var(--x),-150px);opacity:0}}
+@keyframes glow{50%{box-shadow:0 0 0 4px var(--red),0 0 56px 14px #ff6a0077}}
+@keyframes flick{to{opacity:.55;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.smk,.emb{display:none}.grill img,.grill::before{animation:none}}
+
 dialog{max-width:min(560px,calc(100vw - 32px));border:0;border-radius:20px;padding:22px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #000a}
 dialog::backdrop{background:#000a}
 dialog h2{font-family:Rye,Georgia,serif;font-weight:400;color:var(--red2)}
@@ -194,7 +205,7 @@ html.prod .toast{position:fixed}
  <div class="bezel"><div class="screen">
  <header>
   <div class="brand">
-   <img src="logo.webp" alt="Logo Carnitas Carrasco">
+   <span class="lg"><img src="logo.webp" alt="Logo Carnitas Carrasco"><span class="smk" style="--d:0s;--x:-10px"></span><span class="smk" style="--d:1.3s;--x:12px"></span><span class="smk" style="--d:2.6s;--x:-4px"></span></span>
    <div><h1>Carnitas Carrasco</h1><p>Ventas, caja y gastos de los 3 puestos</p></div>
    <div id="sync">Conectando…</div>
    <div id="who" hidden><span id="whoN"></span><button data-a="salir">Cambiar perfil</button></div>
@@ -217,7 +228,7 @@ html.prod .toast{position:fixed}
  <div class="pins"><div>Jimmy (dueño)<b>0407</b></div><div>UNAH<b>1001</b></div><div>Suyapa<b>1002</b></div><div>La Hacienda<b>1003</b></div></div>
  <p class="mut">Son los PIN de fábrica. Si Jimmy ya los cambió en Ajustes, usa los nuevos.</p>
  <ol>
-  <li>Toca <b>Los dos</b>. En el celular de Jimmy entra como dueño y en el otro como encargado de un puesto (UNAH, Suyapa o La Hacienda).</li>
+  <li>Toca <b>Los dos</b>. En el celular de Jimmy entra con usuario <b>Jimmy</b> y en el otro con el nombre de un local (UNAH, Suyapa o La Hacienda), cada uno con su clave.</li>
   <li>En el celular del encargado cobra un par de ventas: platos, extras y cómo paga el cliente.</li>
   <li>Mira cómo aparecen en <b>Vender</b> del dueño (escoge el mismo puesto).</li>
   <li>Como dueño, haz el <b>Cierre de caja</b>: platos entregados, sobrantes y dinero contado.</li>
@@ -250,7 +261,7 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const DEF={puestos:[{id:'s1',n:'UNAH'},{id:'s2',n:'Suyapa'},{id:'s3',n:'La Hacienda'}],
  platos:[{id:'a',n:'Plato de 130',p:130},{id:'b',n:'Plato de 100',p:100},{id:'c',n:'Plato de 85',p:85}],
  extras:[{id:'fresco',n:'Fresco natural',p:25},{id:'port',n:'Portátil',p:10}],
- pins:{jefe:'0407',s1:'1001',s2:'1002',s3:'1003'},
+ pins:{},
  cats:['Carne','Chorizos','Verduras','Tortillas','Carbón','Plásticos','Condimentos','Lácteos','Combustible','Frescos naturales','Portátiles','Otros']};
 
 let cfg=clone(DEF),emps={},days={},mode='wait',db=null,net='',readyRes;
@@ -287,18 +298,18 @@ const qs={};
 function enqueue(k,fn){const p=(qs[k]||Promise.resolve()).then(fn,fn);qs[k]=p.catch(()=>{});return p}
 function fail(e){console.error(e);toast(e&&e.code==='quota_exceeded'?'La base de datos está llena: borra datos de ejemplo.':'No se pudo guardar. Revisa la conexión e intenta de nuevo.')}
 async function persist(path,patch,base){await ready;
- if(mode==='sb')return enqueue(path,()=>rpc('carnitas_patch',{k:clave,p:path,patch,base:base||{}})).catch(fail);
+ if(mode==='sb'){const t=tk();return enqueue(path,()=>rpc('carnitas_patch',{tok:t,p:path,patch,base:base||{}})).catch(fail)}
  if(mode==='db'){const ref=db.doc(path);
   return enqueue(path,async()=>{try{await ref.update(patch)}catch(e){
    if(e&&(e.code==='invalid_argument'||e.code==='unavailable')){if(e.code==='unavailable')await sleep(500+Math.random()*900);
     const sn=await ref.get();if(sn.exists)await ref.update(patch);else await ref.set(merge(clone(base||{}),patch))}else throw e}}).catch(fail)}
  const o=lsLoad();o[path]=merge(o[path]||clone(base||{}),patch);lsSave(o)}
 async function putDoc(path,data){await ready;
- if(mode==='sb')return enqueue(path,()=>rpc('carnitas_set',{k:clave,p:path,d:data})).catch(fail);
+ if(mode==='sb'){const t=tk();return enqueue(path,()=>rpc('carnitas_set',{tok:t,p:path,d:data})).catch(fail)}
  if(mode==='db')return enqueue(path,()=>db.doc(path).set(data)).catch(fail);
  const o=lsLoad();o[path]=data;lsSave(o)}
 async function delDoc(path){await ready;
- if(mode==='sb')return enqueue(path,()=>rpc('carnitas_del',{k:clave,p:path})).catch(fail);
+ if(mode==='sb'){const t=tk();return enqueue(path,()=>rpc('carnitas_del',{tok:t,p:path})).catch(fail)}
  if(mode==='db')return enqueue(path,()=>db.doc(path).delete()).catch(fail);
  const o=lsLoad();delete o[path];lsSave(o)}
 function saveDay(f,s,patch){const id=f+'_'+s;days[id]=merge(clone(days[id]||{f,s}),patch);render(true);return persist('dias/'+id,patch,{f,s})}
@@ -307,7 +318,7 @@ function saveEmp(patch){emps=merge(clone(emps),patch);render(true);return persis
 /* ---------- leer ---------- */
 let subFrom=null,unsubD=null,gotD=false;
 function need(){let m=addD(monday(today()),-56);for(const{ui}of I){const c=[ui.wk&&addD(ui.wk,-56),ui.f.cF,ui.f.gF&&monday(ui.f.gF),ui.f.pF&&monday(ui.f.pF)].filter(Boolean);for(const x of c)if(x<m)m=x}ensure(m)}
-function ensure(from){if(mode==='sb'){if(!sbFrom||from<sbFrom){sbFrom=from;since=null;if(clave)poll()}return}
+function ensure(from){if(mode==='sb'){if(!sbFrom||from<sbFrom){sbFrom=from;since=null;if(anyTk())poll()}return}
  if(mode!=='db'||(subFrom&&from>=subFrom))return;subFrom=from;if(unsubD)unsubD();gotD=false;
  const t=setTimeout(()=>{if(!gotD){net='slow';paintSync()}},10000);
  unsubD=db.collection('dias').where('f','>=',from).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{o[d.id]=d.data()});days=o;
@@ -318,14 +329,15 @@ function startDb(){
  need()}
 /* ---------- Supabase (cuando la app corre fuera de Claude) ---------- */
 const SB={url:'https://aokkmhdzbtapyapkfbxo.supabase.co',key:'sb_publishable_X572zbXXsomHsU82TLK25Q_9XkWCr0H'};
-let clave='',sbFrom=null,since=null,pollT=0,polling=false;
-try{clave=localStorage.getItem('cc-clave')||''}catch(e){}
+let sbFrom=null,since=null,pollT=0,polling=false;
+const tk=()=>cur&&cur.ui.who&&cur.ui.who.tok||'';
+const anyTk=()=>{const x=I.find(i=>i.ui.who&&i.ui.who.tok);return x?x.ui.who.tok:''};
 async function rpc(fn,args){const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(args)});
  const j=await r.json().catch(()=>null);
- if(!r.ok){if(j&&j.code==='28000'){clave='';try{localStorage.removeItem('cc-clave')}catch(e){}render(true)}const e=new Error(j&&j.message||'http '+r.status);e.code=j&&j.code;throw e}return j}
-async function poll(){clearTimeout(pollT);if(!clave)return;if(polling){pollT=setTimeout(poll,800);return}polling=true;
+ if(!r.ok){if(j&&j.code==='28000'&&args.tok){const prev=cur;for(const it of I)if(it.ui.who&&it.ui.who.tok===args.tok){use(it);ui.who=null;try{localStorage.removeItem(lk('cc-who'))}catch(e){}go()}use(prev)}const e=new Error(j&&j.message||'http '+r.status);e.code=j&&j.code;throw e}return j}
+async function poll(){clearTimeout(pollT);const t=anyTk();if(!t)return;if(polling){pollT=setTimeout(poll,800);return}polling=true;
  const from=sbFrom||addD(monday(today()),-56),full=!since;
- try{const rows=await rpc('carnitas_list',{k:clave,desde:from,despues:since?new Date(Date.parse(since)-5000).toISOString():null});
+ try{const rows=await rpc('carnitas_list',{tok:t,desde:from,despues:since?new Date(Date.parse(since)-5000).toISOString():null});
   let ch=full;if(full)days={};
   for(const r of rows||[]){if(!since||r.updated_at>since)since=r.updated_at;ch=true;
    if(r.path==='config/main')cfg=normCfg(r.borrado?null:r.data);
@@ -333,9 +345,9 @@ async function poll(){clearTimeout(pollT);if(!clave)return;if(polling){pollT=set
    else if(r.path.startsWith('dias/')){const id=r.path.slice(5);if(r.borrado||!r.data)delete days[id];else days[id]=r.data}}
   if(!since)since=new Date(0).toISOString();
   net='ok';if(ch)render()}catch(e){console.error(e);net='err';paintSync()}
- polling=false;if(clave)pollT=setTimeout(poll,document.hidden?30000:5000)}
+ polling=false;if(anyTk())pollT=setTimeout(poll,document.hidden?30000:5000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='sb')poll()});
-function startSb(){need();if(clave)poll();else render(true)}
+function startSb(){for(const it of I)if(it.ui.who&&!it.ui.who.tok)it.ui.who=null;need();if(anyTk())poll();for(const it of I){use(it);go()}use(I[0])}
 function startLocal(){const o=lsLoad();cfg=normCfg(o['config/main']);emps=o['config/emps']||{};
  days={};for(const k in o)if(k.startsWith('dias/'))days[k.slice(5)]=o[k];render()}
 
@@ -514,24 +526,29 @@ V.resumen=()=>{const w=ui.wk,W=weekStats(w),P=weekStats(addD(w,-7)),T=W.T;
  </div>
  <section><h2>Ganancia semana con semana</h2><div class="bars">${tr.map(t=>`<div class="br"><span>${dm(t.w)}</span><div class="bt ${t.g.gan<0?'':'k'}" style="width:${Math.abs(t.g.gan)/tm*100}%;${t.g.gan<0?'background:var(--bad)':''}"></div><b class="n ${t.g.gan<0?'dn':''}">${fmt(t.g.gan)}</b></div>`).join('')}</div></section>`};
 
-const GRILL=`<div class="hero grill"><div class="humo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="chispas" aria-hidden="true"><i></i><i></i><i></i><i></i></div><img src="logo.webp" alt=""></div>`;
-V.clave=()=>V.entrar();
-V.entrar=()=>{const F=ui.f,nk=mode==='sb'&&!clave;
- return `<div class="login">${GRILL}<h2>Entrar</h2>
-  <label for="lu">Usuario</label><input id="lu" data-k="lu" autocomplete="username" autocapitalize="words" spellcheck="false" value="${esc(F.lu||'')}" placeholder="Ej.: UNAH">
-  <label for="lp">Clave</label><input id="lp" class="pin" data-k="lp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" value="">
-  ${nk?`<label for="ck">Clave del negocio</label><input id="ck" data-k="ck" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(F.ck||'')}"><p class="mut">Solo se pide la primera vez en este teléfono.</p>`:''}
-  <button class="big" style="max-width:320px" data-a="login">Entrar</button>
-  <p class="mut">Usuario: el nombre de tu puesto (${cfg.puestos.map(p=>esc(p.n)).join(', ')}) o Jimmy.</p></div>`};
+const SMK=[[-30,0,-40],[18,.45,20],[-8,.9,-10],[34,1.35,45],[-22,1.8,-25],[8,2.25,5],[-40,2.7,-50],[26,3.15,30],[-14,3.6,-15],[30,4.05,35]],EMB=[...Array(18)].map((_,i)=>[(i*37+11)%96+2,(i*.53)%5.5,[-30,20,-10,36,-24,8,30,-38,14][i%9],3.5+(i*7%5)*.6]);
+const hero=()=>`<div class="grill" aria-hidden="true"><img src="logo.webp" alt="">${SMK.map(([x,d,sx])=>`<span class="smk" style="--d:${d}s;--x:${x}px;--sx:${sx}px"></span>`).join('')}</div>`;
+const normU=u=>String(u||'').trim().replace(/\s+/g,' ').toLowerCase();
+V.entrar=()=>`<div class="lgn">
+ <div class="embers" aria-hidden="true">${EMB.map(([l,d,x,t])=>`<i class="emb" style="left:${l}%;--d:${d}s;--x:${x}px;--t:${t}s"></i>`).join('')}</div>
+ ${hero()}
+ <h1 class="lgt">Carnitas Carrasco</h1><p class="lgs">Carne asada · Tegucigalpa</p>
+ <div class="lgf">
+  <label for="lu">Usuario</label><input id="lu" data-k="lu" autocomplete="username" autocapitalize="words" spellcheck="false" value="${esc(ui.f.lu||'')}" placeholder="Nombre de tu local">
+  <div class="chips">${['Jimmy',...cfg.puestos.map(p=>p.n)].map(n=>`<button data-a="lu" data-n="${esc(n)}" aria-pressed="${normU(ui.f.lu)===normU(n)}">${esc(n)}</button>`).join('')}</div>
+  <label for="lp">Clave</label><input id="lp" class="pin" data-k="lp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" value="" placeholder="••••">
+  <button class="big fire" data-a="login">Entrar</button>
+  <p class="lgh">Este teléfono te recuerda hasta que toques "Cambiar perfil".</p>
+ </div></div>`;
 V.ajustes=()=>{const F=ui.f,v=(k,x)=>esc(F[k]??x);const hasDemo=Object.values(days).some(d=>d&&d.demo)||Object.values(emps).some(e=>e&&e.demo);
  return `<h2>Ajustes del negocio</h2>
  <div class="cols">
   <div class="card"><h3 style="margin-top:0">Precios de los platos</h3>${cfg.platos.map(p=>`<div class="row2"><div><label for="pn_${esc(p.id)}">Nombre</label><input id="pn_${esc(p.id)}" data-k="pn_${esc(p.id)}" value="${v('pn_'+p.id,p.n)}"></div><div><label for="pp_${esc(p.id)}">Precio (L)</label><input id="pp_${esc(p.id)}" data-k="pp_${esc(p.id)}" inputmode="decimal" value="${v('pp_'+p.id,p.p)}"></div></div>`).join('')}</div>
   <div class="card"><h3 style="margin-top:0">Extras</h3>${cfg.extras.map(p=>`<div class="row2"><div><label for="xn_${esc(p.id)}">Nombre</label><input id="xn_${esc(p.id)}" data-k="xn_${esc(p.id)}" value="${v('xn_'+p.id,p.n)}"></div><div><label for="xp_${esc(p.id)}">Precio (L)</label><input id="xp_${esc(p.id)}" data-k="xp_${esc(p.id)}" inputmode="decimal" value="${v('xp_'+p.id,p.p)}"></div></div>`).join('')}
    <h3>Nombres de los puestos</h3>${cfg.puestos.map(p=>`<label for="sn_${esc(p.id)}">Puesto</label><input id="sn_${esc(p.id)}" data-k="sn_${esc(p.id)}" value="${v('sn_'+p.id,p.n)}">`).join('')}</div>
-  <div class="card"><h3 style="margin-top:0">PIN de cada perfil</h3><p class="mut">Cada quien entra con su PIN. Cámbialos y no los compartas.</p>
-   <label for="pin_jefe">Jimmy (dueño)</label><input id="pin_jefe" data-k="pin_jefe" inputmode="numeric" maxlength="8" value="${v('pin_jefe',cfg.pins.jefe||'')}">
-   ${cfg.puestos.map(p=>`<label for="pin_${esc(p.id)}">Encargado de ${esc(p.n)}</label><input id="pin_${esc(p.id)}" data-k="pin_${esc(p.id)}" inputmode="numeric" maxlength="8" value="${v('pin_'+p.id,cfg.pins[p.id]||'')}">`).join('')}</div>
+  <div class="card"><h3 style="margin-top:0">Clave de cada usuario</h3><p class="mut">${mode==='sb'?'Escribe solo las que quieras cambiar. Las demás se quedan igual. El usuario de cada encargado es el nombre de su local.':'Cada quien entra con el nombre de su local y su clave.'}</p>
+   <label for="pin_jefe">Jimmy (dueño)</label><input id="pin_jefe" data-k="pin_jefe" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${v('pin_jefe',mode==='sb'?'':cfg.pins.jefe||'')}" placeholder="${mode==='sb'?'Sin cambio':''}">
+   ${cfg.puestos.map(p=>`<label for="pin_${esc(p.id)}">${esc(p.n)}</label><input id="pin_${esc(p.id)}" data-k="pin_${esc(p.id)}" inputmode="numeric" maxlength="12" autocomplete="new-password" value="${v('pin_'+p.id,mode==='sb'?'':cfg.pins[p.id]||'')}" placeholder="${mode==='sb'?'Sin cambio':''}">`).join('')}</div>
   <div class="card"><h3 style="margin-top:0">Categorías de gastos</h3><label for="cats">Separadas por coma</label><textarea id="cats" data-k="cats" rows="5">${v('cats',cfg.cats.join(', '))}</textarea></div>
  </div>
  <button class="big" data-a="savecfg" style="max-width:420px">Guardar ajustes</button>
@@ -542,14 +559,14 @@ V.ajustes=()=>{const F=ui.f,v=(k,x)=>esc(F[k]??x);const hasDemo=Object.values(da
 function paintSync(){const t=syncTxt();for(const it of I){const el=it.root.querySelector('#sync');if(el)el.textContent=t}}
 function syncTxt(){return mode==='wait'?'Conectando…':mode==='db'||mode==='sb'?(net==='err'?'Sin conexión con la nube':net==='slow'?'Conexión lenta: puede estar desactualizado':'Guardado en la nube'):'Guardado solo en este dispositivo'}
 function render(force){const prev=cur;for(const it of I){use(it);paint(force)}use(prev)}
-function paint(force){const ae=document.activeElement;if(mode==='sb'&&!clave)ui.who=null;if(!ui.who)ui.v='entrar';
+function paint(force){const ae=document.activeElement;if(!ui.who)ui.v='entrar';cur.screen.classList.toggle('is-login',ui.v==='entrar');
  if(!force&&ae&&cur.root.contains(ae)&&ae.closest('main')&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){cur.pend=true;return}
  cur.pend=false;cur.root.querySelectorAll('nav button').forEach(a=>{a.setAttribute('aria-current',a.dataset.v===ui.v?'page':'false');a.hidden=!ui.who||(!isBoss()&&!ENC_VIEWS.includes(a.dataset.v))});
  $('#who').hidden=!ui.who;$('#whoN').textContent=!ui.who?'':isBoss()?'Jimmy · Dueño':'Encargado · '+pName(ui.who.s);
  try{$('#main').innerHTML=V[ui.v]()}catch(e){console.error(e);$('#main').innerHTML='<div class="empty">Algo salió mal al mostrar esta pantalla.</div>'}
  cur.root.querySelector('#sync').textContent=syncTxt()}
 function toast(m){const it=cur;let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');it.root.append(t)}t.textContent=m;clearTimeout(it.toastT);it.toastT=setTimeout(()=>t.remove(),3500)}
-function go(h){const okv=x=>V[x]&&x!=='entrar'&&x!=='clave';ui.v=okv(h)?h:(okv(ui.v)?ui.v:'vender');if(!ui.who)ui.v='entrar';else if(!isBoss()&&!ENC_VIEWS.includes(ui.v))ui.v='vender';ui.conf=null;need();render(true);cur.screen.scrollTop=0}
+function go(h){const okv=x=>V[x]&&x!=='entrar';ui.v=okv(h)?h:(okv(ui.v)?ui.v:'vender');if(!ui.who)ui.v='entrar';else if(!isBoss()&&!ENC_VIEWS.includes(ui.v))ui.v='vender';ui.conf=null;need();render(true);cur.screen.scrollTop=0}
 
 /* ---------- acciones ---------- */
 const A={};
@@ -563,24 +580,18 @@ A.tor=b=>{const n=num(b.dataset.n);ui.cart.tor=n?num(ui.cart.tor)+n:0;render(tru
 A.met=b=>{ui.cart.met=b.dataset.m;render(true)};
 A.paga=b=>{ui.cart.paga=String(num(b.dataset.n));render(true)};
 A.lw=b=>{const it=cur;ui.f.lw=b.dataset.w;ui.f.lp='';render(true);setTimeout(()=>{const i=it.root.querySelector('#lp');if(i)i.focus()},50)};
-const normU=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-const findUser=u=>{u=normU(u);if(['jimmy','dueno','jefe'].includes(u))return 'jefe';const p=cfg.puestos.find(p=>normU(p.n)===u);return p?p.id:''};
-A.login=async b=>{const it=cur,F=ui.f,u=String(F.lu||'').trim(),pin=String(F.lp||'').trim();
- if(!u||!pin){toast('Escribe tu usuario y tu clave');return}
- if(mode==='sb'&&!clave){const k=String(F.ck||'').trim();if(!k){toast('Escribe la clave del negocio');return}
-  if(b)b.disabled=true;let ok=false;try{ok=await rpc('carnitas_check',{k})}catch(e){use(it);toast('No hay conexión. Intenta de nuevo.');if(b)b.disabled=false;return}
-  use(it);if(!ok){toast('Clave del negocio incorrecta');if(b)b.disabled=false;return}
-  clave=k;try{localStorage.setItem('cc-clave',k)}catch(e){}for(const x of I)delete x.ui.f.ck;since=null;await poll();use(it);if(b)b.disabled=false}
- const w=findUser(u),need=String(cfg.pins[w]||'');
- if(!w){toast('Ese usuario no existe');return}
- if(need&&pin!==need){F.lp='';toast('Clave incorrecta');render(true);return}
- ui.who=w==='jefe'?{r:'jefe'}:{r:'enc',s:w};delete F.lu;delete F.lp;try{localStorage.setItem(lk('cc-who'),JSON.stringify(ui.who))}catch(e){}
- ui.cart=newCart();go('vender');toast(isBoss()?'Bienvenido, Jimmy':'Listo para vender en '+pName(ui.who.s))};
-A.salir=()=>{ui.who=null;ui.f={};ui.cart=newCart();try{localStorage.removeItem(lk('cc-who'))}catch(e){}go()};
-A.clave=async b=>{const it=cur,k=String(ui.f.ck||'').trim();if(!k){toast('Escribe la clave');return}b.disabled=true;
- let ok=false;try{ok=await rpc('carnitas_check',{k})}catch(e){use(it);toast('No hay conexión. Intenta de nuevo.');b.disabled=false;return}
- use(it);if(!ok){toast('Clave incorrecta');b.disabled=false;return}
- clave=k;try{localStorage.setItem('cc-clave',k)}catch(e){}for(const x of I)delete x.ui.f.ck;since=null;poll();for(const x of I){use(x);go()}use(it)};
+A.lu=b=>{ui.f.lu=b.dataset.n;render(true);const it=cur;setTimeout(()=>{const i=it.root.querySelector('#lp');if(i)i.focus()},50)};
+A.login=async b=>{const it=cur,u=normU(ui.f.lu),pin=String(ui.f.lp||'').trim();
+ if(!u){toast('Escribe tu usuario');return}if(!pin){toast('Escribe tu clave');return}
+ let who=null;
+ if(mode==='sb'){if(b)b.disabled=true;let r=null;try{r=await rpc('carnitas_login',{usuario:u,clave:pin})}catch(e){use(it);toast('No hay conexión. Intenta de nuevo.');if(b)b.disabled=false;return}
+  use(it);if(r)who=r.rol==='jefe'?{r:'jefe',tok:r.token}:{r:'enc',s:r.id,tok:r.token}}
+ else{const id=u==='jimmy'?'jefe':(cfg.puestos.find(p=>normU(p.n)===u)||{}).id;const need=id&&String(cfg.pins[id]||'');
+  if(id&&need&&pin===need)who=id==='jefe'?{r:'jefe'}:{r:'enc',s:id}}
+ if(!who){ui.f.lp='';toast('Usuario o clave incorrectos');render(true);return}
+ ui.who=who;delete ui.f.lu;delete ui.f.lp;try{localStorage.setItem(lk('cc-who'),JSON.stringify(ui.who))}catch(e){}
+ ui.cart=newCart();if(mode==='sb'){since=null;poll()}go('vender');toast(isBoss()?'Bienvenido, Jimmy':'Listo para vender en '+pName(ui.who.s))};
+A.salir=()=>{const t=ui.who&&ui.who.tok;if(t&&mode==='sb')rpc('carnitas_salir',{tok:t}).catch(()=>{});ui.who=null;ui.f={};ui.cart=newCart();try{localStorage.removeItem(lk('cc-who'))}catch(e){}go()};
 A.limpiar=()=>{ui.cart=newCart();render(true)};
 A.cobrar=()=>{const c=ui.cart,T=cartTot(c);if(!T.tot)return;const pg=num(c.paga);
  if(c.met==='efe'&&pg&&pg<T.tot){toast('El cliente paga menos que el total');return}
@@ -618,7 +629,11 @@ A.savecfg=()=>{const F=ui.f,g=(k,d)=>F[k]!=null?F[k]:d;
   platos:cfg.platos.map(p=>({id:p.id,n:String(g('pn_'+p.id,p.n)).trim()||p.n,p:num(g('pp_'+p.id,p.p))})),
   extras:cfg.extras.map(p=>({id:p.id,n:String(g('xn_'+p.id,p.n)).trim()||p.n,p:num(g('xp_'+p.id,p.p))})),
   cats:String(g('cats',cfg.cats.join(', '))).split(',').map(s=>s.trim()).filter(Boolean),pins:{}};
- for(const k of ['jefe',...cfg.puestos.map(p=>p.id)])c.pins[k]=String(g('pin_'+k,cfg.pins[k]||'')).trim()||cfg.pins[k]||'';
+ const ids=['jefe',...cfg.puestos.map(p=>p.id)];
+ if(mode==='sb'){const ch={};for(const k of ids){const pin=String(F['pin_'+k]||'').trim(),n=k==='jefe'?'':c.puestos.find(p=>p.id===k).n,old=k==='jefe'?'':pName(k);
+   if(pin||n!==old)ch[k]={clave:pin,nombre:n!==old?n:''}}
+  if(Object.keys(ch).length)rpc('carnitas_cuentas_guardar',{tok:tk(),cambios:ch}).catch(fail)}
+ else for(const k of ids)c.pins[k]=String(g('pin_'+k,cfg.pins[k]||'')).trim()||cfg.pins[k]||'';
  if(!c.cats.length)c.cats=cfg.cats;
  for(const k of Object.keys(F))if(/^(sn_|pn_|pp_|xn_|xp_|pin_|cats$)/.test(k))delete F[k];
  cfg=normCfg(c);render(true);putDoc('config/main',c);toast('Ajustes guardados')};
@@ -661,7 +676,7 @@ document.addEventListener('input',e=>{if(!at(e))return;const t=e.target,k=t.data
   cur.root.querySelectorAll('[data-a=paga]').forEach(b=>b.setAttribute('aria-pressed','false'));return}
  ui.f[k]=t.value});
 document.addEventListener('change',e=>{if(!at(e))return;const t=e.target;if(t.dataset&&t.dataset.re){ui.f[t.dataset.k]=t.value;if(t.dataset.k==='cF')clearCierre();need();t.blur();render(true)}});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!at(e))return;if(['lu','lp','ck'].includes(e.target.id)){ui.f[e.target.id]=e.target.value;A.login(cur.root.querySelector('[data-a=login]'))}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!at(e))return;if(e.target.id==='lp'||e.target.id==='lu'){ui.f[e.target.id]=e.target.value;if(e.target.id==='lu'){const i=cur.root.querySelector('#lp');if(i)i.focus()}else A.login(cur.root.querySelector('[data-a=login]'))}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(I.some(x=>x.pend))render()},0));
 
 /* barra de la maqueta */
